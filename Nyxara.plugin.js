@@ -1,9 +1,8 @@
 /**
- * @name Nyxara Plugin
+ * @name Skyalfz Memberlist Slider
  * @author skyalfz
  * @description Resize Discord's member list and optionally smooth its mouse-wheel scrolling.
- * @version 1.0.0
- * @source https://github.com/Skyalfz/Nyxara-slider-plugin
+ * @version 1.1.2
  */
 
 const DEFAULT_WIDTH = 240;
@@ -54,7 +53,7 @@ module.exports = class SkyalfzMemberlistSlider {
     document.addEventListener('pointerup', this.onPointerUp, options);
     document.addEventListener('pointercancel', this.onPointerUp, options);
     document.addEventListener('contextmenu', this.onContextMenu, options);
-    document.addEventListener('wheel', this.onWheel, { ...options, passive: false });
+    document.addEventListener('wheel', this.onWheel, { ...options, capture: true, passive: false });
 
     this.applyStyle();
     if (!this.memberListClass)
@@ -114,7 +113,21 @@ module.exports = class SkyalfzMemberlistSlider {
       }
 
       ${selector} > * {
+        box-sizing: border-box;
         width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+
+      ${selector} > * > * {
+        box-sizing: border-box;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+
+      ${selector} * {
+        max-width: 100% !important;
       }
 
       ${selector}::before {
@@ -203,51 +216,61 @@ module.exports = class SkyalfzMemberlistSlider {
     if (!target) return;
 
     let scroller = target;
+    let scrollContainer = null;
     let nextTarget = null;
-    while (scroller && scroller !== document.documentElement) {
+    while (scroller) {
       if (scroller instanceof HTMLElement) {
-        const overflowY = getComputedStyle(scroller).overflowY;
-        if (/(auto|scroll|overlay)/.test(overflowY) && scroller.scrollHeight > scroller.clientHeight) {
-          const maxScroll = scroller.scrollHeight - scroller.clientHeight;
-          const animation = this.scrollAnimations.get(scroller);
-          const currentTarget = animation?.target ?? scroller.scrollTop;
-          const delta = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE
-            ? 16
-            : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? scroller.clientHeight : 1);
-          const destination = Math.min(maxScroll, Math.max(0, currentTarget + delta));
+        const container = scroller === document.documentElement || scroller === document.body
+          ? document.scrollingElement
+          : scroller;
+        if (container instanceof HTMLElement) {
+          const overflowY = getComputedStyle(container).overflowY;
+          const isDocumentScroller = container === document.scrollingElement;
+          const canScroll = /(auto|scroll|overlay)/.test(overflowY) || isDocumentScroller;
+          if (canScroll && container.scrollHeight > container.clientHeight) {
+            const maxScroll = container.scrollHeight - container.clientHeight;
+            const animation = this.scrollAnimations.get(container);
+            const currentTarget = animation?.target ?? container.scrollTop;
+            const delta = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE
+              ? 16
+              : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? container.clientHeight : 1);
+            const destination = Math.min(maxScroll, Math.max(0, currentTarget + delta));
 
-          if (destination !== currentTarget) {
-            nextTarget = destination;
-            break;
+            if (destination !== currentTarget) {
+              scrollContainer = container;
+              nextTarget = destination;
+              break;
+            }
           }
         }
       }
       scroller = scroller.parentElement;
     }
 
-    if (!(scroller instanceof HTMLElement) || nextTarget === null) return;
+    if (!scrollContainer || nextTarget === null) return;
 
     event.preventDefault();
-    const animation = this.scrollAnimations.get(scroller) ?? { target: scroller.scrollTop, frame: null };
+    const animation = this.scrollAnimations.get(scrollContainer)
+      ?? { target: scrollContainer.scrollTop, frame: null };
     animation.target = nextTarget;
-    this.scrollAnimations.set(scroller, animation);
+    this.scrollAnimations.set(scrollContainer, animation);
 
     if (animation.frame !== null) return;
 
     const animate = () => {
-      if (!scroller.isConnected) {
-        this.scrollAnimations.delete(scroller);
+      if (!scrollContainer.isConnected) {
+        this.scrollAnimations.delete(scrollContainer);
         return;
       }
 
-      const difference = animation.target - scroller.scrollTop;
+      const difference = animation.target - scrollContainer.scrollTop;
       if (Math.abs(difference) < 0.5) {
-        scroller.scrollTop = animation.target;
-        this.scrollAnimations.delete(scroller);
+        scrollContainer.scrollTop = animation.target;
+        this.scrollAnimations.delete(scrollContainer);
         return;
       }
 
-      scroller.scrollTop += difference * 0.28;
+      scrollContainer.scrollTop += difference * 0.28;
       animation.frame = requestAnimationFrame(animate);
     };
 
