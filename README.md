@@ -13,7 +13,7 @@ Resize the member list and optionally smooth mouse-wheel scrolling.
 
 ## Installation
 
-1. Download `NyxaraPlugin.plugin.js`.
+1. Download `NyxaraPlugin.js`.
 2. Move it into the application's plugin directory.
 3. Enable **Nyxara Plugin** in the plugin manager.
 
