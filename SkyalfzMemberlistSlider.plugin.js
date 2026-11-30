@@ -3,7 +3,7 @@
  * @author skyalfz
  * @description Resize Discord's member list and optionally smooth its mouse-wheel scrolling.
  * @version 1.0.0
- * @source https://github.com/Skyalfz/Nyxara-Discord-Theme/tree/main
+ * @source https://github.com/Skyalfz/Nyxara-slider-plugin
  */
 
 const DEFAULT_WIDTH = 240;
