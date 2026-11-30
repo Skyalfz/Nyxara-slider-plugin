@@ -1,5 +1,5 @@
 /**
- * @name Skyalfz Memberlist Slider
+ * @name Nyx resizeable list and smooth scroll
  * @author skyalfz
  * @description Resize Discord's member list and optionally smooth its mouse-wheel scrolling.
  * @version 1.1.2
