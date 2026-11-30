@@ -21,3 +21,5 @@ Resize the member list and optionally smooth mouse-wheel scrolling.
 
 - **Member List Width:** Adjust the width in pixels. The default is 240.
 - **Smooth Scrolling:** Enable or disable smooth mouse-wheel scrolling. It is enabled by default and automatically bypassed when reduced motion is requested by the system.
+
+Check out our Discord theme to [Here](https://github.com/Skyalfz/Nyxara-Discord-Theme)
