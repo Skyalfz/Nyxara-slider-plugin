@@ -1,5 +1,5 @@
 /**
- * @name Skyalfz Memberlist Slider
+ * @name Nyxara Plugin
  * @author skyalfz
  * @description Resize Discord's member list and optionally smooth its mouse-wheel scrolling.
  * @version 1.0.0
